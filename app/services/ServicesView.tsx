@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Globe, MessageSquare, Video, Camera, Megaphone, ArrowRight, X, Sparkles
+  Globe, MessageSquare, Video, Camera, Megaphone, ArrowRight, X, Sparkles, ZoomIn
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -14,6 +14,7 @@ import { serviceFeatureIcons } from "@/lib/service-icons";
 import type { ServiceCardData } from "@/lib/content-types";
 import WeddingsFeature from "../components/services/WeddingsFeature";
 import FitImage from "../components/FitImage";
+import ImageLightbox, { deduplicateLightboxItems, type LightboxItem } from "../components/ImageLightbox";
 
 const primaryButton = "mms-button group";
 
@@ -29,12 +30,34 @@ const addOns = [
 export default function ServicesView({ catalog }: { catalog: ServiceCardData[] }) {
   const services = catalog.map(service => ({ ...service, items: service.features.map(label => ({ label, icon: serviceFeatureIcons[service.slug]?.[label] ?? Camera })) }));
   const [selected, setSelected] = useState<typeof services[0] | null>(null);
+  const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
 
   const modalRef = useRef<HTMLDivElement>(null);
-  useModalFocus(selected !== null, modalRef, () => setSelected(null));
+  useModalFocus(selected !== null && lightbox === null, modalRef, () => setSelected(null));
 
   const open = (s: typeof services[0]) => setSelected(s);
   const close = () => setSelected(null);
+
+  const openServiceLightbox = (s: typeof services[0], targetSrc: string) => {
+    const pool = deduplicateLightboxItems([
+      { src: s.image, alt: s.heroAlt || s.title, caption: s.title },
+      ...s.gallery.map((img, i) => ({
+        src: img,
+        alt: s.galleryAlts?.[i] || `${s.title} ${i + 1}`,
+        caption: `${s.title} — Photo ${i + 1}`,
+      })),
+    ]);
+    const idx = pool.findIndex((item) => item.src === targetSrc);
+    setLightbox({ items: pool, index: idx >= 0 ? idx : 0 });
+  };
+
+  const openAddonLightbox = (targetSrc: string) => {
+    const pool = deduplicateLightboxItems(
+      addOns.map((a) => ({ src: a.img, alt: a.label, caption: `${a.label} — ${a.desc}` }))
+    );
+    const idx = pool.findIndex((item) => item.src === targetSrc);
+    setLightbox({ items: pool, index: idx >= 0 ? idx : 0 });
+  };
 
   return (
     <div className="min-h-screen bg-[#e4e4e4] text-[#050507] font-sans">
@@ -127,10 +150,20 @@ export default function ServicesView({ catalog }: { catalog: ServiceCardData[] }
             {/* Service gallery thumbnail strip */}
             <div className={`grid gap-3 ${service.gallery.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3"}`}>
               {service.gallery.map((img, i) => (
-                <div key={i} className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-[#050507]/12 group bg-[#efefef] flex items-center justify-center">
-                  <FitImage src={img} alt={`${service.title} ${i + 1}`} sizes={service.gallery.length === 4 ? "(max-width:767px) 50vw, 25vw" : "33vw"} className="transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-[#050507]/5 group-hover:bg-transparent transition-colors duration-300" />
-                </div>
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => openServiceLightbox(service, img)}
+                  aria-label={`View ${service.galleryAlts?.[i] || `${service.title} ${i + 1}`}`}
+                  className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-[#050507]/12 group bg-[#efefef] flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#981b28] focus-visible:outline-offset-2"
+                >
+                  <FitImage src={img} alt={service.galleryAlts?.[i] || `${service.title} ${i + 1}`} sizes={service.gallery.length === 4 ? "(max-width:767px) 50vw, 25vw" : "33vw"} className="transition-transform duration-500 group-hover:scale-105" />
+                  <div className="pointer-events-none absolute inset-0 bg-[#050507]/5 group-hover:bg-[#050507]/20 transition-colors duration-300 flex items-end justify-end p-2.5 z-20">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 text-[#050507] shadow">
+                      <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                </button>
               ))}
             </div>
           </motion.div>
@@ -172,15 +205,23 @@ onClick={() => setSelected(null)}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-4xl detail-panel overflow-y-auto glass-panel rounded-3xl border border-brand-accent/20 shadow-2xl"
           >
-            <div className="relative aspect-[16/9] overflow-hidden rounded-t-3xl bg-[#050507]">
+            <button
+              type="button"
+              onClick={() => openServiceLightbox(selected, selected.image)}
+              aria-label={`View ${selected.heroAlt || selected.title} full screen`}
+              className="group relative block w-full aspect-[16/9] overflow-hidden rounded-t-3xl bg-[#050507] text-left cursor-pointer"
+            >
               <FitImage src={selected.image} alt={selected.heroAlt || selected.title} sizes="(max-width:960px) 100vw, 896px" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/70 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/70 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute bottom-4 left-4 z-20">
                 <span className="text-xs uppercase tracking-[0.25em] bg-brand-accent/20 text-brand-accent border border-brand-accent/30 px-3 py-1.5 rounded-full">
                   {selected.tag}
                 </span>
               </div>
-            </div>
+              <span className="pointer-events-none absolute bottom-4 right-4 z-20 opacity-80 group-hover:opacity-100 inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#050507] shadow">
+                <ZoomIn className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </button>
 
             <div className="p-5 sm:p-9 space-y-6">
               <h2 className="text-2xl sm:text-3xl font-semibold text-white font-heading">{selected.title}</h2>
@@ -197,10 +238,20 @@ onClick={() => setSelected(null)}
 
               <div className={`grid gap-3 pt-2 ${selected.gallery.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3"}`}>
                 {selected.gallery.map((img, i) => (
-                  <div key={i} className="relative aspect-[16/9] overflow-hidden rounded-xl border border-brand-accent/10 bg-[#050507]">
-                    <FitImage src={img} alt={`${selected.title} ${i + 1}`} sizes="(max-width:960px) 33vw, 299px" />
-                    <div className="absolute inset-0 bg-[#050507]/20" />
-                  </div>
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => openServiceLightbox(selected, img)}
+                    aria-label={`View ${selected.galleryAlts?.[i] || `${selected.title} ${i + 1}`}`}
+                    className="group relative aspect-[16/9] overflow-hidden rounded-xl border border-brand-accent/10 bg-[#050507] cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-accent"
+                  >
+                    <FitImage src={img} alt={selected.galleryAlts?.[i] || `${selected.title} ${i + 1}`} sizes="(max-width:960px) 33vw, 299px" className="transition-transform duration-500 group-hover:scale-105" />
+                    <div className="pointer-events-none absolute inset-0 bg-[#050507]/15 group-hover:bg-[#050507]/30 transition-colors flex items-end justify-end p-2 z-20">
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/90 text-[#050507] shadow">
+                        <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
                 ))}
               </div>
 
@@ -249,15 +300,23 @@ onClick={() => setSelected(null)}
                   <div className="relative h-40 overflow-hidden bg-[#e4e4e4]"><FitImage src={addon.img} alt="Illustrative image of a drone" sizes="(max-width:639px) 100vw, 33vw" /></div>
                   <div className="p-5"><h3 className="text-lg font-semibold text-[#050507] mb-1.5">{addon.label}</h3><p className="text-base text-[#050507]/85 leading-relaxed">{addon.desc}</p><span className="inline-flex items-center gap-2 mt-4 text-[#7f141f] font-semibold text-sm">Explore Drone Services <ArrowRight size={16} aria-hidden="true" /></span></div>
                 </Link> : <>
-                <div className="relative h-40 overflow-hidden bg-[#e4e4e4]">
+                <button
+                  type="button"
+                  onClick={() => openAddonLightbox(addon.img)}
+                  aria-label={`View ${addon.label} image`}
+                  className="relative block w-full h-40 overflow-hidden bg-[#e4e4e4] text-left cursor-pointer"
+                >
                   <FitImage src={addon.img} alt={addon.label} sizes="(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw" className="transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/30 to-transparent" />
-                  <div className="absolute bottom-3 left-4">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/30 to-transparent" />
+                  <div className="pointer-events-none absolute bottom-3 left-4">
                     <div className="w-10 h-10 rounded-full bg-brand-accent/20 flex items-center justify-center border border-brand-accent/25">
                       <addon.icon className="w-5 h-5 text-brand-accent" />
                     </div>
                   </div>
-                </div>
+                  <span className="pointer-events-none absolute bottom-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 text-[#050507] shadow">
+                    <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </button>
                 <div className="p-5">
                   <h3 className="text-lg font-semibold text-[#050507] mb-1.5">{addon.label}</h3>
                   <p className="text-base text-[#050507]/85 leading-relaxed font-normal">{addon.desc}</p>
@@ -290,6 +349,13 @@ onClick={() => setSelected(null)}
           </div>
         </div>
       </section>
+
+      <ImageLightbox
+        items={lightbox?.items ?? []}
+        activeIndex={lightbox?.index ?? null}
+        onClose={() => setLightbox(null)}
+        onChangeIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : null))}
+      />
 
       <Footer />
     </div>

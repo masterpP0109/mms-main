@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Compass, ShieldCheck } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import { LightboxTrigger, PageLightboxProvider } from "@/app/components/ImageLightbox";
 import DroneServiceCards, { type DroneServiceItem } from "@/app/components/services/DroneServiceCards";
 import { EnquiryLink, enquiryLink, ServiceClosing, ServiceFAQs, ServiceProcess } from "@/app/components/services/ServiceSections";
 import styles from "@/app/components/services/services.module.css";
@@ -139,9 +140,16 @@ const droneServicesList: readonly DroneServiceItem[] = [
 ];
 
 export default function DronePage() {
+  const droneLightboxItems = [
+    DRONE_MEDIA.overview,
+    ...DRONE_MEDIA.servicesShowcase,
+    DRONE_MEDIA.operations,
+  ];
+
   return (
     <div className={`${styles.page} ${styles.dronePage}`}>
       <Navbar />
+      <PageLightboxProvider items={droneLightboxItems}>
       <main id="main-content" tabIndex={-1}>
         {/* Hero */}
         <section className={styles.hero} aria-labelledby="drone-title">
@@ -196,14 +204,14 @@ export default function DronePage() {
           </div>
 
           <figure data-reveal="right" className={styles.mediaFigure}>
-            <div className={styles.mediaFrame}>
+            <LightboxTrigger src={DRONE_MEDIA.overview.src} label={DRONE_MEDIA.overview.alt} className={styles.mediaFrame}>
               <Image
                 src={DRONE_MEDIA.overview.src}
                 alt={DRONE_MEDIA.overview.alt}
                 fill
                 sizes="(max-width:1023px) 100vw, 45vw"
               />
-            </div>
+            </LightboxTrigger>
             <figcaption className={styles.caption}>{DRONE_MEDIA.overview.caption}</figcaption>
           </figure>
 
@@ -243,14 +251,18 @@ export default function DronePage() {
                   key={item.alt}
                   className={`${styles.mediaFigure} ${index === 0 ? styles.mediaGridSpan : ""}`}
                 >
-                  <div className={`${styles.mediaFrame} ${index === 0 ? styles.mediaFrameWide : ""}`}>
+                  <LightboxTrigger
+                    src={item.src}
+                    label={item.alt}
+                    className={`${styles.mediaFrame} ${index === 0 ? styles.mediaFrameWide : ""}`}
+                  >
                     <Image
                       src={item.src}
                       alt={item.alt}
                       fill
                       sizes={index === 0 ? "(max-width:1023px) 100vw, 45vw" : "(max-width:639px) 100vw, 22vw"}
                     />
-                  </div>
+                  </LightboxTrigger>
                   <figcaption className={styles.caption}>{item.caption}</figcaption>
                 </figure>
               ))}
@@ -278,14 +290,14 @@ export default function DronePage() {
           </div>
 
           <figure data-reveal="right" className={styles.mediaFigure}>
-            <div className={styles.mediaFrame}>
+            <LightboxTrigger src={DRONE_MEDIA.operations.src} label={DRONE_MEDIA.operations.alt} className={styles.mediaFrame}>
               <Image
                 src={DRONE_MEDIA.operations.src}
                 alt={DRONE_MEDIA.operations.alt}
                 fill
                 sizes="(max-width:1023px) 100vw, 45vw"
               />
-            </div>
+            </LightboxTrigger>
             <figcaption className={styles.caption}>{DRONE_MEDIA.operations.caption}</figcaption>
           </figure>
 
@@ -389,6 +401,7 @@ export default function DronePage() {
           relatedLabel="Explore Weddings & Elopements"
         />
       </main>
+      </PageLightboxProvider>
       <Footer />
     </div>
   );

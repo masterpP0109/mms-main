@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import { LightboxTrigger, PageLightboxProvider } from "@/app/components/ImageLightbox";
 import { EnquiryLink, ServiceFAQs, ServiceProcess } from "@/app/components/services/ServiceSections";
 import {
   importantPackageInformation,
@@ -14,9 +15,15 @@ import s from "../services/services.module.css";
 import styles from "./packages.module.css";
 
 export default function PackageExperiencePage({ experience: e }: { experience: PackageExperience }) {
+  const lightboxItems = [
+    { src: e.image, alt: e.imageAlt, caption: e.title },
+    ...e.examples.map((ex) => ({ src: ex.image, alt: ex.alt, caption: `${ex.title} — ${ex.text}` })),
+  ];
+
   return (
     <div className={s.page}>
       <Navbar />
+      <PageLightboxProvider items={lightboxItems}>
       <main id="main-content" tabIndex={-1}>
         <section className={`${s.hero} ${styles.packageHero}`} aria-labelledby="package-title">
           <Image
@@ -84,9 +91,9 @@ export default function PackageExperiencePage({ experience: e }: { experience: P
           <div className={s.grid}>
             {e.examples.map(example => (
               <figure key={example.title} className={styles.example} data-reveal>
-                <div className={styles.exampleImage}>
+                <LightboxTrigger src={example.image} label={example.alt} className={styles.exampleImage}>
                   <Image src={example.image} alt={example.alt} fill sizes="(max-width:639px) 90vw, 45vw" />
-                </div>
+                </LightboxTrigger>
                 <figcaption>
                   <h3>{example.title}</h3>
                   <p>{example.text}</p>
@@ -274,6 +281,7 @@ export default function PackageExperiencePage({ experience: e }: { experience: P
           />
         </section>
       </main>
+      </PageLightboxProvider>
       <Footer />
     </div>
   );

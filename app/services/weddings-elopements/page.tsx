@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import { LightboxTrigger, PageLightboxProvider } from "@/app/components/ImageLightbox";
 import { EnquiryLink, enquiryLink } from "@/app/components/services/ServiceSections";
 import WeddingPackagePanels from "@/app/components/services/WeddingPackagePanels";
 import WeddingStickyNav from "@/app/components/services/WeddingStickyNav";
@@ -54,10 +55,39 @@ const contact = enquiryLink(
   "/services/weddings-elopements",
 );
 
+const WEDDING_LIGHTBOX_ITEMS = [
+  {
+    src: "/mms/mms/weddings/weddin%20and%20elopments/wedding%2012.jpg",
+    alt: "A couple walking hand in hand towards Victoria Falls",
+    caption: "Wedding photography beside Victoria Falls by Mosi Media Solutions.",
+  },
+  {
+    src: "/mms/mms/weddings/weddin%20and%20elopments/IMG_3424.jpg",
+    alt: "Couple walking barefoot hand in hand beside the Zambezi River",
+    caption: "Romantic riverside setting along the Zambezi by Mosi Media Solutions.",
+  },
+  {
+    src: "/mms/mms/weddings/weddin%20and%20elopments/untitled-7268.jpg",
+    alt: "Outdoor destination wedding ceremony with bride, groom, officiant, floral arch and guests",
+    caption: "Outdoor wedding ceremony captured by Mosi Media Solutions.",
+  },
+  {
+    src: "/mms/mms/weddings/_DSC7059.jpg",
+    alt: "Bride and groom smiling together beneath a white floral arch beside the river at golden hour",
+    caption: "Intimate riverside elopement portrait by Mosi Media Solutions.",
+  },
+  {
+    src: "/mms/mms/weddings/IMG_2727.jpg",
+    alt: "Surprise marriage proposal with picnic setup beside the Zambezi River",
+    caption: "Riverside marriage proposal captured by Mosi Media Solutions.",
+  },
+];
+
 export default function WeddingsPage() {
   return (
     <div className={`${styles.page} ${styles.wedding} ${wStyles.weddingBrochure}`}>
       <Navbar />
+      <PageLightboxProvider items={WEDDING_LIGHTBOX_ITEMS}>
       <main>
         {/* 01 — Spacious Editorial Hero */}
         <section className={wStyles.heroSection} aria-labelledby="wedding-title">
@@ -83,7 +113,11 @@ export default function WeddingsPage() {
           </div>
 
           <figure className={wStyles.heroMedia}>
-            <div className={wStyles.heroPhotoFrame}>
+            <LightboxTrigger
+              src="/mms/mms/weddings/weddin%20and%20elopments/wedding%2012.jpg"
+              label="A couple walking hand in hand towards Victoria Falls"
+              className={wStyles.heroPhotoFrame}
+            >
               <Image
                 src="/mms/mms/weddings/weddin%20and%20elopments/wedding%2012.jpg"
                 alt="A couple walking hand in hand towards Victoria Falls"
@@ -93,7 +127,7 @@ export default function WeddingsPage() {
                 className={wStyles.fullBleedImage}
                 preload
               />
-            </div>
+            </LightboxTrigger>
             <figcaption className={styles.caption}>
               Wedding photography beside Victoria Falls by Mosi Media Solutions.
             </figcaption>
@@ -160,7 +194,11 @@ export default function WeddingsPage() {
                 </p>
               </div>
               <figure className={wStyles.sectionSplitMedia}>
-                <div className={`${wStyles.sectionPhotoFrame} ${wStyles.sectionPhotoPortrait}`}>
+                <LightboxTrigger
+                  src="/mms/mms/weddings/weddin%20and%20elopments/IMG_3424.jpg"
+                  label="Couple walking barefoot hand in hand beside the Zambezi River"
+                  className={`${wStyles.sectionPhotoFrame} ${wStyles.sectionPhotoPortrait}`}
+                >
                   <Image
                     src="/mms/mms/weddings/weddin%20and%20elopments/IMG_3424.jpg"
                     alt="Couple walking barefoot hand in hand beside the Zambezi River"
@@ -169,7 +207,7 @@ export default function WeddingsPage() {
                     sizes="(max-width:959px) 92vw, 38vw"
                     className={wStyles.fullBleedImage}
                   />
-                </div>
+                </LightboxTrigger>
                 <figcaption className={styles.caption}>
                   Romantic riverside setting along the Zambezi by Mosi Media Solutions.
                 </figcaption>
@@ -221,7 +259,11 @@ export default function WeddingsPage() {
                 </p>
               </div>
               <figure className={wStyles.sectionSplitMedia}>
-                <div className={wStyles.sectionPhotoFrame}>
+                <LightboxTrigger
+                  src="/mms/mms/weddings/weddin%20and%20elopments/untitled-7268.jpg"
+                  label="Outdoor destination wedding ceremony with bride, groom, officiant, floral arch and guests"
+                  className={wStyles.sectionPhotoFrame}
+                >
                   <Image
                     src="/mms/mms/weddings/weddin%20and%20elopments/untitled-7268.jpg"
                     alt="Outdoor destination wedding ceremony with bride, groom, officiant, floral arch and guests"
@@ -230,7 +272,7 @@ export default function WeddingsPage() {
                     sizes="(max-width:959px) 92vw, 44vw"
                     className={wStyles.fullBleedImage}
                   />
-                </div>
+                </LightboxTrigger>
                 <figcaption className={styles.caption}>
                   Outdoor wedding ceremony captured by Mosi Media Solutions.
                 </figcaption>
@@ -263,7 +305,11 @@ export default function WeddingsPage() {
                 </p>
               </div>
               <figure className={wStyles.sectionSplitMedia}>
-                <div className={wStyles.sectionPhotoFrame}>
+                <LightboxTrigger
+                  src="/mms/mms/weddings/_DSC7059.jpg"
+                  label="Bride and groom smiling together beneath a white floral arch beside the river at golden hour"
+                  className={wStyles.sectionPhotoFrame}
+                >
                   <Image
                     src="/mms/mms/weddings/_DSC7059.jpg"
                     alt="Bride and groom smiling together beneath a white floral arch beside the river at golden hour"
@@ -272,7 +318,7 @@ export default function WeddingsPage() {
                     sizes="(max-width:959px) 92vw, 44vw"
                     className={wStyles.fullBleedImage}
                   />
-                </div>
+                </LightboxTrigger>
                 <figcaption className={styles.caption}>
                   Intimate riverside elopement portrait by Mosi Media Solutions.
                 </figcaption>
@@ -306,7 +352,11 @@ export default function WeddingsPage() {
                 </p>
               </div>
               <figure className={wStyles.sectionSplitMedia}>
-                <div className={`${wStyles.sectionPhotoFrame} ${wStyles.sectionPhotoPortrait}`}>
+                <LightboxTrigger
+                  src="/mms/mms/weddings/IMG_2727.jpg"
+                  label="Surprise marriage proposal with picnic setup beside the Zambezi River"
+                  className={`${wStyles.sectionPhotoFrame} ${wStyles.sectionPhotoPortrait}`}
+                >
                   <Image
                     src="/mms/mms/weddings/IMG_2727.jpg"
                     alt="Surprise marriage proposal with picnic setup beside the Zambezi River"
@@ -315,7 +365,7 @@ export default function WeddingsPage() {
                     sizes="(max-width:959px) 92vw, 38vw"
                     className={wStyles.fullBleedImage}
                   />
-                </div>
+                </LightboxTrigger>
                 <figcaption className={styles.caption}>
                   Riverside marriage proposal captured by Mosi Media Solutions.
                 </figcaption>
@@ -504,6 +554,7 @@ export default function WeddingsPage() {
           </div>
         </section>
       </main>
+      </PageLightboxProvider>
       <Footer />
     </div>
   );

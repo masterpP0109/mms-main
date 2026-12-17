@@ -4,10 +4,11 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X, ZoomIn } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useModalFocus } from "../components/useModalFocus";
+import ImageLightbox, { deduplicateLightboxItems, type LightboxItem } from "../components/ImageLightbox";
 
 const primaryButton = "mms-button group";
 
@@ -23,11 +24,33 @@ export default function ProjectsView({ projects }: { projects: ProjectCardData[]
   const [active, setActive] = useState<Category>("All");
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<typeof projects[0] | null>(null);
+  const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const allFiltered = active === "All" ? projects : projects.filter((p) => p.category === active);
   const displayed = showAll ? allFiltered : allFiltered.slice(0, 6);
 
   const modalRef = useRef<HTMLDivElement>(null);
-  useModalFocus(selected !== null, modalRef, () => setSelected(null));
+  useModalFocus(selected !== null && lightbox === null, modalRef, () => setSelected(null));
+
+  const openProjectLightbox = (p: typeof projects[0], targetSrc: string) => {
+    const pool = deduplicateLightboxItems([
+      { src: p.image, alt: p.heroAlt || p.title, caption: p.title },
+      ...p.images.map((img, i) => ({
+        src: img,
+        alt: p.galleryAlts?.[i] || `${p.title} detail ${i + 1}`,
+        caption: `${p.title} — Photo ${i + 1}`,
+      })),
+    ]);
+    const idx = pool.findIndex((item) => item.src === targetSrc);
+    setLightbox({ items: pool, index: idx >= 0 ? idx : 0 });
+  };
+
+  const photoStripItems: LightboxItem[] = [
+    { src: "/mms/DSC_7550.jpg", alt: "MMS production highlight 1" },
+    { src: "/mms/DSC_1821.jpg", alt: "MMS production highlight 2" },
+    { src: "/mms/DSC_2475.jpg", alt: "MMS production highlight 3" },
+    { src: "/mms/DSC_7551.jpg", alt: "MMS production highlight 4" },
+    { src: "/mms/AllanLinda-31.jpg", alt: "MMS production highlight 5" },
+  ];
 
   return (
     <div className="min-h-screen bg-[#e4e4e4] text-[#050507] font-sans">
@@ -163,10 +186,16 @@ export default function ProjectsView({ projects }: { projects: ProjectCardData[]
       {/* Full-bleed image strip */}
       <section className="overflow-hidden border-y border-[#050507]/12">
         <div className="photo-strip flex h-48 md:h-64">
-          {["/mms/DSC_7550.jpg", "/mms/DSC_1821.jpg", "/mms/DSC_2475.jpg", "/mms/DSC_7551.jpg", "/mms/AllanLinda-31.jpg"].map((src, i) => (
-            <div key={i} className="relative flex-1 overflow-hidden">
-              <Image src={src} alt="work strip" fill sizes="(max-width:639px) 50vw, 20vw" className="object-cover object-center hover:scale-105 transition-transform duration-700" />
-            </div>
+          {photoStripItems.map((item, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setLightbox({ items: photoStripItems, index: i })}
+              aria-label={`View ${item.alt}`}
+              className="group relative flex-1 overflow-hidden cursor-pointer"
+            >
+              <Image src={item.src} alt={item.alt} fill sizes="(max-width:639px) 50vw, 20vw" className="object-cover object-center group-hover:scale-105 transition-transform duration-700" />
+            </button>
           ))}
         </div>
       </section>
@@ -246,16 +275,24 @@ export default function ProjectsView({ projects }: { projects: ProjectCardData[]
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-4xl detail-panel overflow-y-auto glass-panel rounded-3xl border border-brand-accent/20 shadow-2xl"
             >
-              <div className="relative aspect-[16/9] overflow-hidden rounded-t-3xl">
+              <button
+                type="button"
+                onClick={() => openProjectLightbox(selected, selected.image)}
+                aria-label={`View ${selected.heroAlt || selected.title} full screen`}
+                className="group relative block w-full aspect-[16/9] overflow-hidden rounded-t-3xl text-left cursor-pointer"
+              >
                 <Image src={selected.image} alt={selected.heroAlt || selected.title} fill sizes="(max-width:960px) 100vw, 896px" className="object-cover object-center" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/80 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4 flex items-center gap-3">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/80 via-transparent to-transparent" />
+                <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-3">
                   <span className="text-[9px] uppercase tracking-[0.2em] bg-black/55 backdrop-blur-sm text-brand-accent border border-brand-accent/25 px-3 py-1.5 rounded-full">
                     {selected.category}
                   </span>
                   <span className="text-[9px] text-white/60 font-mono">{selected.year}</span>
                 </div>
-              </div>
+                <span className="pointer-events-none absolute bottom-4 right-4 z-20 opacity-80 group-hover:opacity-100 inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#050507] shadow">
+                  <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </button>
 
               <div className="p-5 sm:p-9 space-y-5">
                 <div>
@@ -274,10 +311,20 @@ export default function ProjectsView({ projects }: { projects: ProjectCardData[]
                 {selected.images.length > 0 && (
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     {selected.images.map((img, i) => (
-                      <div key={i} className="relative aspect-[16/9] overflow-hidden rounded-xl border border-brand-accent/10">
-                        <Image src={img} alt={`${selected.title} detail ${i + 1}`} fill sizes="(max-width:960px) 50vw, 448px" className="object-cover object-center" />
-                        <div className="absolute inset-0 bg-[#050507]/20" />
-                      </div>
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => openProjectLightbox(selected, img)}
+                        aria-label={`View ${selected.title} detail ${i + 1}`}
+                        className="group relative aspect-[16/9] overflow-hidden rounded-xl border border-brand-accent/10 cursor-pointer"
+                      >
+                        <Image src={img} alt={`${selected.title} detail ${i + 1}`} fill sizes="(max-width:960px) 50vw, 448px" className="object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+                        <div className="pointer-events-none absolute inset-0 bg-[#050507]/20 group-hover:bg-[#050507]/30 transition-colors flex items-end justify-end p-2">
+                          <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/90 text-[#050507] shadow">
+                            <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          </span>
+                        </div>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -303,6 +350,13 @@ export default function ProjectsView({ projects }: { projects: ProjectCardData[]
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ImageLightbox
+        items={lightbox?.items ?? []}
+        activeIndex={lightbox?.index ?? null}
+        onClose={() => setLightbox(null)}
+        onChangeIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : null))}
+      />
 
       <Footer />
     </div>

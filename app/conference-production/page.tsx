@@ -12,10 +12,12 @@ import {
   ChevronRight,
   Layers,
   ListChecks,
+  ZoomIn,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FitImage from "../components/FitImage";
+import ImageLightbox, { deduplicateLightboxItems } from "../components/ImageLightbox";
 import {
   approachStages,
   specialisations,
@@ -40,6 +42,15 @@ const services = [
 export default function ConferencesAndEventsPage() {
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [showAllStages, setShowAllStages] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const stageLightboxItems = deduplicateLightboxItems(
+    approachStages.map((s) => ({
+      src: s.image,
+      alt: s.imageAlt,
+      caption: `${s.step} · ${s.shortTitle} — ${s.title}`,
+    }))
+  );
 
   const [submitted, setSubmitted] = useState(false);
   const [reference, setReference] = useState("");
@@ -303,13 +314,27 @@ export default function ConferencesAndEventsPage() {
                     </p>
                   ))}
                 </div>
-                <div className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden border border-[#050507]/12 bg-white shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = stageLightboxItems.findIndex((i) => i.src === currentStage.image);
+                    setLightboxIndex(idx >= 0 ? idx : 0);
+                  }}
+                  aria-label={`View ${currentStage.imageAlt}`}
+                  className="group relative block aspect-[4/3] w-full rounded-3xl overflow-hidden border border-[#050507]/12 bg-white shadow-sm text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#981b28]"
+                >
                   <FitImage
                     src={currentStage.image}
                     alt={currentStage.imageAlt}
                     sizes="(max-width:1279px) 100vw, 48vw"
+                    className="transition-transform duration-500 group-hover:scale-105"
                   />
-                </div>
+                  <span className="pointer-events-none absolute inset-0 bg-[#050507]/0 group-hover:bg-[#050507]/15 transition-colors flex items-end justify-end p-3 z-20">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#050507] shadow">
+                      <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                  </span>
+                </button>
               </div>
 
               {currentStage.listIntro && (
@@ -789,6 +814,13 @@ export default function ConferencesAndEventsPage() {
           </div>
         </div>
       </section>
+
+      <ImageLightbox
+        items={stageLightboxItems}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
 
       <Footer />
       <Link

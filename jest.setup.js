@@ -101,6 +101,7 @@ jest.mock('lucide-react', () => ({
   Monitor: () => null,
   Volume2: () => null,
   Zap: () => null,
+  ZoomIn: () => null,
 }))
 
 // Suppress specific React warnings
